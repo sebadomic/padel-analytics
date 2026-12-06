@@ -288,14 +288,18 @@ function shotRows(events, player) {
     if (key(event.player) === playerKey && event.eventType === "Error forzado") row.EF++;
     if (key(event.player) === playerKey && event.eventType === "Error no forzado") row.ENF++;
   });
-  return [...rows.values()].map(row => ({ ...row, events: row.W + row.EP + row.EF + row.ENF })).filter(row => row.events).sort((a, b) => b.events - a.events || a.shot.localeCompare(b.shot));
+  return [...rows.values()].map(row => ({
+    ...row,
+    events: row.W + row.EP + row.EF + row.ENF,
+    effectiveness: pct(row.W + row.EP, row.W + row.EP + row.ENF)
+  })).filter(row => row.events).sort((a, b) => b.events - a.events || a.shot.localeCompare(b.shot));
 }
 
 function renderShots(events, player) {
   const rows = shotRows(events, player);
   const tableOrder = $("#shot-table-order").value;
   const tableRows = [...rows].sort((a, b) => b[tableOrder] - a[tableOrder] || b.events - a.events || a.shot.localeCompare(b.shot));
-  renderTable("#shots-table", ["Golpe", "Eventos", "W", "EP", "EF", "ENF"], tableRows.map(row => [escapeHtml(row.shot), row.events, metricCell(row.W, "w"), metricCell(row.EP, "ep"), metricCell(row.EF, "ef"), metricCell(row.ENF, "enf")]));
+  renderTable("#shots-table", ["Golpe", "Eventos", "W", "EP", "EF", "ENF", "Efectividad"], tableRows.map(row => [escapeHtml(row.shot), row.events, metricCell(row.W, "w"), metricCell(row.EP, "ep"), metricCell(row.EF, "ef"), metricCell(row.ENF, "enf"), metricCell(`${fmt(row.effectiveness)}%`, "effectiveness")]));
   const totalPositive = rows.reduce((sum, row) => sum + row.W + row.EP, 0);
   const totalENF = rows.reduce((sum, row) => sum + row.ENF, 0);
   const order = $("#shot-order").value;

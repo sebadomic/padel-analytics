@@ -114,7 +114,7 @@ td { padding:11px 10px; text-align:center; border-bottom:1px solid #ebefec; }
 tbody tr:hover { background:#f1f7f3; }
 td:first-child, th:first-child { text-align:left; }
 .rank { display:inline-grid; place-items:center; width:28px; height:28px; margin-right:8px; border-radius:50%; background:#e8f2ec; color:var(--green); font-weight:800; }
-.metric-w { color:var(--winner); font-weight:750; } .metric-ep { color:var(--ep); font-weight:750; } .metric-ef { color:var(--ef); font-weight:750; } .metric-enf { color:var(--enf); font-weight:750; } .metric-score { color:var(--score); font-weight:850; }
+.metric-w { color:var(--winner); font-weight:750; } .metric-ep { color:var(--ep); font-weight:750; } .metric-ef { color:var(--ef); font-weight:750; } .metric-enf { color:var(--enf); font-weight:750; } .metric-score { color:var(--score); font-weight:850; } .metric-effectiveness { color:var(--green); font-weight:850; }
 .player-link { color:var(--green); background:none; border:0; cursor:pointer; font-weight:750; }
 .match-controls { margin-bottom:14px; padding:20px; }
 .match-heading { justify-content:space-between; gap:24px; }
