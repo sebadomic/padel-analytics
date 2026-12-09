@@ -258,7 +258,7 @@ function linearTrend(values) {
 
 function renderEvolution(events, player) {
   const rows = evolutionRows(events, player);
-  const metricKey = $("#evolution-metric").value;
+  const metricKey = String($("#evolution-metric").value || "score").trim().toLowerCase();
   const metricDefs = {
     score: {
       label: "Score / 100",
@@ -289,7 +289,7 @@ function renderEvolution(events, player) {
       title: "% Errores no forzados por partido",
       color: COLORS.ENF,
       background: "rgba(183,28,28,.12)",
-      value: row => row.pctENF,
+      value: row => pct(row.ENF, row.points),
       percentage: true
     }
   };
