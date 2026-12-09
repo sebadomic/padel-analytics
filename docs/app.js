@@ -283,6 +283,14 @@ function renderEvolution(events, player) {
       background: "rgba(230,81,0,.12)",
       value: row => row.pctEF,
       percentage: true
+    },
+    enf: {
+      label: "% Errores no forzados",
+      title: "% Errores no forzados por partido",
+      color: COLORS.ENF,
+      background: "rgba(183,28,28,.12)",
+      value: row => row.pctENF,
+      percentage: true
     }
   };
   const metric = metricDefs[metricKey] || metricDefs.score;
