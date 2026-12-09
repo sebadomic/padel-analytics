@@ -104,7 +104,16 @@
 
     <section id="evolution" class="panel">
       <article class="card chart-card chart-card--wide">
-        <div class="section-heading"><div><span class="kicker">TENDENCIA</span><h2>Score / 100 por partido</h2></div></div>
+        <div class="section-heading section-heading--split">
+          <div><span class="kicker">TENDENCIA</span><h2 id="evolution-chart-title">Score / 100 por partido</h2></div>
+          <label class="inline-select">Métrica
+            <select id="evolution-metric">
+              <option value="score">Score / 100</option>
+              <option value="positive">% Winners + errores provocados</option>
+              <option value="ef">% Errores forzados</option>
+            </select>
+          </label>
+        </div>
         <div class="chart-wrap chart-wrap--tall"><canvas id="evolution-chart"></canvas></div>
       </article>
       <article class="card table-card">

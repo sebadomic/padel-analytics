@@ -258,14 +258,59 @@ function linearTrend(values) {
 
 function renderEvolution(events, player) {
   const rows = evolutionRows(events, player);
-  const scoreValues = rows.map(row => row.score100);
+  const metricKey = $("#evolution-metric").value;
+  const metricDefs = {
+    score: {
+      label: "Score / 100",
+      title: "Score / 100 por partido",
+      color: COLORS.score,
+      background: "rgba(94,53,177,.12)",
+      value: row => row.score100,
+      percentage: false
+    },
+    positive: {
+      label: "% Winners + errores provocados",
+      title: "% Winners + errores provocados por partido",
+      color: COLORS.W,
+      background: "rgba(27,94,32,.12)",
+      value: row => pct(row.W + row.EP, row.points),
+      percentage: true
+    },
+    ef: {
+      label: "% Errores forzados",
+      title: "% Errores forzados por partido",
+      color: COLORS.EF,
+      background: "rgba(230,81,0,.12)",
+      value: row => row.pctEF,
+      percentage: true
+    }
+  };
+  const metric = metricDefs[metricKey] || metricDefs.score;
+  const values = rows.map(metric.value);
+  $("#evolution-chart-title").textContent = metric.title;
   makeChart("evolution", $("#evolution-chart"), {
     type: "line",
     data: { labels: rows.map(row => row.date.split("-").reverse().join("-")), datasets: [
-      { label: "Score / 100", data: scoreValues, borderColor: COLORS.score, backgroundColor: "rgba(94,53,177,.12)", fill: true, tension: .28, pointRadius: 4, pointHoverRadius: 7 },
-      { label: "Tendencia lineal", data: linearTrend(scoreValues), borderColor: "#c62828", backgroundColor: "transparent", borderWidth: 2, borderDash: [9, 6], fill: false, tension: 0, pointRadius: 0, pointHoverRadius: 0 }
+      { label: metric.label, data: values, borderColor: metric.color, backgroundColor: metric.background, fill: true, tension: .28, pointRadius: 4, pointHoverRadius: 7 },
+      { label: `Tendencia lineal — ${metric.label}`, data: linearTrend(values), borderColor: "#c62828", backgroundColor: "transparent", borderWidth: 2, borderDash: [9, 6], fill: false, tension: 0, pointRadius: 0, pointHoverRadius: 0 }
     ] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { ...baseScales(), y: { grid: { color: COLORS.grid }, title: { display: true, text: "Score / 100" } } } }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom" },
+        tooltip: { callbacks: { label: context => `${context.dataset.label}: ${fmt(context.raw)}${metric.percentage ? "%" : ""}` } }
+      },
+      scales: {
+        ...baseScales(),
+        y: {
+          beginAtZero: metric.percentage,
+          grid: { color: COLORS.grid },
+          title: { display: true, text: metric.label },
+          ticks: { callback: value => metric.percentage ? `${value}%` : value }
+        }
+      }
+    }
   });
   renderTable("#evolution-table", ["Fecha", "Partido", "Puntos", "W", "EP", "EF", "ENF", "Score/100"], rows.map(row => [
     row.date.split("-").reverse().join("-"), row.match, row.points,
@@ -740,6 +785,7 @@ async function init() {
     $("#demo-banner").classList.toggle("hidden", !payload.isDemo);
     $("#data-status").textContent = `${payload.events.length.toLocaleString("es-CL")} eventos · ${payload.players.length} jugadores · actualizado ${new Date(payload.generatedAt).toLocaleString("es-CL")}`;
     ["#player-filter", "#date-from", "#date-to", "#point-filter", "#set-filter", "#match-type-filter"].forEach(selector => $(selector).addEventListener("change", updateDashboard));
+    $("#evolution-metric").addEventListener("change", () => renderEvolution(activeEvents, $("#player-filter").value));
     $("#shot-table-order").addEventListener("change", () => renderShots(activeEvents, $("#player-filter").value));
     $("#shot-order").addEventListener("change", () => renderShots(activeEvents, $("#player-filter").value));
     $("#shot-differential-filter").addEventListener("change", () => renderShotDifferential(activeEvents, $("#player-filter").value));
